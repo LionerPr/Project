@@ -1,3 +1,4 @@
+//Работа для 5 компьютернорго практикума.
 #include<stdio.h>
 #include<locale.h>
 #include <math.h>
