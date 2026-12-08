@@ -102,3 +102,61 @@ $(P3OBJ): lab2/part3/part3.c lab2/part3/str.h
 $(P3EXE): $(P3OBJ) lab2/part3/libstr.a
 	$(GCCPATH) -o $(P3EXE) $(P3OBJ) -Llab2/part3 -lstr
 
+# Часть 1
+lab3_massive: lab3/Massive.exe
+
+# Этап 1 - компиляция: Massive.c -> Massive.o
+lab3/Massive.o: lab3/Massive.c
+	$(GCCPATH) $(FLAGS) $@ $*.c
+
+# Этап 2 - линковка: Massive.o -> Massive.exe
+lab3/Massive.exe: lab3/Massive.o
+	$(GCCPATH) -o lab3/Massive.exe lab3/Massive.o
+
+# Часть 2
+
+#   array.c    -> array.o    -> lib1.dll   (работа с массивом)
+#   matrix.c   -> matrix.o   -> lib2.dll   (работа с матрицей)
+#   load.c     -> load.o     -> load.dll   (загрузчик LoadRun: LoadLibrary и т.д.)
+#   loadmain.c -> loadmain.o -> prog.exe   (меню, линкуется с load.dll)
+# Собрать программу и обе библиотеки
+lab3: lab3/windows/prog.exe lab3/windows/lib1.dll lab3/windows/lib2.dll
+
+# --- Этап 1. Компиляция четырех исходных файлов в объектные (.o) ---
+# fun.h - прототип func(), общий для array.c и matrix.c.
+# load.h - прототип LoadRun(). Заголовки указаны в зависимостях.
+
+# Код работы с массивом
+lab3/windows/array.o: lab3/windows/array.c lab3/windows/fun.h
+	$(GCCPATH) $(FLAGS) $@ $*.c
+
+# Код работы с матрицей
+lab3/windows/matrix.o: lab3/windows/matrix.c lab3/windows/fun.h
+	$(GCCPATH) $(FLAGS) $@ $*.c
+
+# Загрузчик библиотек (функция LoadRun)
+lab3/windows/load.o: lab3/windows/load.c lab3/windows/load.h lab3/windows/fun.h
+	$(GCCPATH) $(FLAGS) $@ $*.c
+
+# Главная программа с меню
+lab3/windows/loadmain.o: lab3/windows/loadmain.c lab3/windows/load.h
+	$(GCCPATH) $(FLAGS) $@ $*.c
+
+# --- Этап 2. Сборка динамических библиотек ---
+
+# Библиотека массива: функция func() работает с массивом
+lab3/windows/lib1.dll: lab3/windows/array.o
+	$(GCCPATH) -shared -o lab3/windows/lib1.dll lab3/windows/array.o
+
+# Библиотека матрицы: функция func() работает с матрицей
+lab3/windows/lib2.dll: lab3/windows/matrix.o
+	$(GCCPATH) -shared -o lab3/windows/lib2.dll lab3/windows/matrix.o
+
+# Библиотека загрузчика: внутри LoadLibrary / GetProcAddress / FreeLibrary
+lab3/windows/load.dll: lab3/windows/load.o
+	$(GCCPATH) -shared -o lab3/windows/load.dll lab3/windows/load.o
+
+# --- Этап 3. Линковка главной программы ---
+lab3/windows/prog.exe: lab3/windows/loadmain.o lab3/windows/load.dll
+	$(GCCPATH) -o lab3/windows/prog.exe lab3/windows/loadmain.o -Llab3/windows -lload
+
