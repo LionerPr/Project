@@ -160,3 +160,15 @@ lab3/windows/load.dll: lab3/windows/load.o
 lab3/windows/prog.exe: lab3/windows/loadmain.o lab3/windows/load.dll
 	$(GCCPATH) -o lab3/windows/prog.exe lab3/windows/loadmain.o -Llab3/windows -lload
 
+
+clean:
+# лаба 1
+	del lab1\optim\*.o lab1\optim\*.exe
+	del lab1\src\*.o lab1\src\*.exe
+# лаба 2
+	del lab2\part1\*.o lab2\part1\*.exe
+	del lab2\part2\*.o lab2\part2\*.exe
+	del lab2\part3\*.o lab2\part3\*.a lab2\part3\*.exe
+# лаба 3
+	del lab3\*.o lab3\Massive.exe
+	del lab3\windows\*.o lab3\windows\*.dll lab3\windows\prog.exe
